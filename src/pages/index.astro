@@ -72,17 +72,17 @@ a:hover{text-decoration-thickness:2px}
 .cue svg{animation-duration:2.6s}
 
 /* ---------- ride ---------- */
-.ride{position:relative;height:700vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink)}
+.ride{position:relative;height:700vh;background:var(--ground)}
+.stage{--u:1vh;--u:1svh;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--sky);color:var(--ink)}
 .layer{position:absolute;top:0;left:0;height:100%;will-change:transform}
 .layer svg{display:block;height:100%;width:100%;overflow:visible}
 .sky{position:absolute;inset:0;pointer-events:none}
-.sun{position:absolute;width:15vh;height:15vh;left:70%;top:10%;will-change:transform,opacity}
-.moon{position:absolute;width:10vh;height:10vh;right:12%;top:9%;opacity:0}
+.sun{position:absolute;width:calc(var(--u)*15);height:calc(var(--u)*15);left:70%;top:10%;will-change:transform,opacity}
+.moon{position:absolute;width:calc(var(--u)*10);height:calc(var(--u)*10);right:12%;top:9%;opacity:0}
 .stars{position:absolute;inset:0;width:100%;height:62%;opacity:var(--night)}
 .stars circle{fill:var(--cream)}
-.far{width:450vh}
-.track{width:700vh}
+.far{width:calc(var(--u)*450)}
+.track{width:calc(var(--u)*700)}
 .ink{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ink-f{fill:var(--ink)}
 .gr{fill:var(--ground)}
@@ -116,8 +116,8 @@ a:hover{text-decoration-thickness:2px}
 .net.lit path:nth-of-type(odd){transition-delay:.4s}
 
 /* rider */
-.rider{position:absolute;bottom:15.5%;height:22vh;width:32vh;left:18vw;will-change:transform;pointer-events:none}
-@media (max-aspect-ratio:3/4){.rider{height:15vh;width:21.8vh}}
+.rider{position:absolute;bottom:15.5%;height:calc(var(--u)*22);width:calc(var(--u)*32);left:18vw;will-change:transform;pointer-events:none}
+@media (max-aspect-ratio:3/4){.rider{height:calc(var(--u)*15);width:calc(var(--u)*21.8)}}
 .rider svg{width:100%;height:100%;overflow:visible}
 .smoke circle{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:center;animation:puff 1.8s cubic-bezier(.2,.6,.3,1) infinite}
 .smoke circle:nth-child(2){animation-delay:-.45s}.smoke circle:nth-child(3){animation-delay:-.9s}.smoke circle:nth-child(4){animation-delay:-1.35s}
@@ -127,21 +127,31 @@ a:hover{text-decoration-thickness:2px}
 .beam{fill:url(#beamg);opacity:var(--night)}
 
 /* notes (cards) */
-.card{position:absolute;width:44vh;max-width:86vw;background:var(--card);color:#23201B;padding:2.6vh 2.6vh 2.2vh;border:1.5px solid #23201B;border-radius:3px 6px 4px 7px;box-shadow:2px 3px 0 rgba(35,32,27,.1);opacity:0;transform:translateY(12px) rotate(var(--r,-0.5deg));transition:opacity 1s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
+.card{position:absolute;width:calc(var(--u)*44);max-width:86vw;background:var(--card);color:#23201B;padding:calc(var(--u)*2.6) calc(var(--u)*2.6) calc(var(--u)*2.2);border:1.5px solid #23201B;border-radius:3px 6px 4px 7px;box-shadow:2px 3px 0 rgba(35,32,27,.1);opacity:0;transform:translateY(12px) rotate(var(--r,-0.5deg));transition:opacity 1s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
 .card.in{opacity:1;transform:translateY(0) rotate(var(--r,-0.5deg))}
 .card::before{content:"";position:absolute;top:-12px;left:50%;width:76px;height:24px;margin-left:-38px;background:rgba(229,178,58,.35);transform:rotate(1.5deg)}
-.card h2{font-family:var(--hand);font-weight:700;font-size:clamp(24px,3.4vh,34px);line-height:1.05;margin:0 0 1.2vh}
-.card p{font-size:clamp(14.5px,1.9vh,18px);line-height:1.55;margin:0}
-.card .meta{display:block;margin-top:1.6vh;font-family:var(--hand);font-size:clamp(15px,1.9vh,18px);color:#5A554B}
-.card a{font-family:var(--hand);font-size:clamp(16px,2vh,19px)}
+.card h2{font-family:var(--hand);font-weight:700;font-size:clamp(24px,calc(var(--u)*3.4),34px);line-height:1.05;margin:0 0 calc(var(--u)*1.2)}
+.card p{font-size:clamp(14.5px,calc(var(--u)*1.9),18px);line-height:1.55;margin:0}
+.card .meta{display:block;margin-top:calc(var(--u)*1.6);font-family:var(--hand);font-size:clamp(15px,calc(var(--u)*1.9),18px);color:#5A554B}
+.card a{font-family:var(--hand);font-size:clamp(16px,calc(var(--u)*2),19px)}
 .notes{position:absolute;inset:0;pointer-events:none}
 .notes .card{pointer-events:auto}
-.stage > .notes .card{left:50% !important;top:5vh !important;width:min(88vw,420px);max-width:none;transform:translate(-50%,16px) rotate(var(--r,-1deg));transition:opacity .45s ease,transform .5s ease}
+.stage > .notes .card{left:50% !important;top:calc(var(--u)*5) !important;width:min(88vw,420px);max-width:none;transform:translate(-50%,16px) rotate(var(--r,-1deg));transition:opacity .45s ease,transform .5s ease}
 .stage > .notes .card.on{opacity:1;transform:translate(-50%,0) rotate(var(--r,-1deg))}
 .stage > .notes .card:not(.on){pointer-events:none}
-.hud{position:absolute;right:clamp(16px,3vw,40px);bottom:2.2vh;font-family:var(--hand);font-size:clamp(14px,1.8vh,17px);color:var(--ink);opacity:.7;display:flex;align-items:baseline;gap:8px}
+/* short landscape phones: the current note sits top-right, compact */
+.stage.short > .notes .card{left:auto !important;right:14px;top:10px !important;width:min(50vw,400px);padding:12px 14px 10px;transform:translateY(12px) rotate(var(--r,-0.5deg))}
+.stage.short > .notes .card.on{transform:translateY(0) rotate(var(--r,-0.5deg))}
+.stage.short .card h2{font-size:20px;margin-bottom:6px}
+.stage.short .card p{font-size:13.5px;line-height:1.45}
+.stage.short .card .meta,.stage.short .card a{font-size:14px;margin-top:6px}
+.stage.short .card::before{width:56px;height:16px;margin-left:-28px;top:-8px}
+@media (max-aspect-ratio:3/4),(max-height:500px){.rider .lbl-s,.rider .lbl-arrow{display:none}}
+/* the hand-drawn wobble filter is heavy for phone GPUs */
+@media (pointer:coarse){.track svg > g[filter]{filter:none}}
+.hud{position:absolute;right:clamp(16px,3vw,40px);bottom:calc(var(--u)*1.4);font-family:var(--hand);font-size:clamp(14px,calc(var(--u)*1.8),17px);color:var(--ink);opacity:.7;display:flex;align-items:baseline;gap:8px}
 .hud b{font-size:1.15em;font-weight:700}
-.skipride{position:absolute;left:clamp(16px,3vw,40px);bottom:2.2vh;font-family:var(--hand);font-size:clamp(14px,1.8vh,17px);color:var(--ink);opacity:.7}
+.skipride{position:absolute;left:clamp(16px,3vw,40px);bottom:calc(var(--u)*1.4);font-family:var(--hand);font-size:clamp(14px,calc(var(--u)*1.8),17px);color:var(--ink);opacity:.7}
 .skipride:hover,.skipride:focus{opacity:1}
 
 /* ---------- outro ---------- */
@@ -273,7 +283,7 @@ a:hover{text-decoration-thickness:2px}
             <rect class="cardf" x="150" y="610" width="200" height="66" rx="4"/>
             <rect class="ink" stroke-width="3" x="150" y="610" width="200" height="66" rx="4"/>
             <text class="lbl" x="250" y="652" text-anchor="middle">Bengaluru</text>
-            <text class="lbl-s" x="250" y="948" text-anchor="middle">km 0. helmet on.</text>
+            <text class="lbl-s" x="250" y="930" text-anchor="middle">km 0. helmet on.</text>
           </g>
           <use href="#mile" x="560" y="800"/>
           <text class="mile-t" data-mile="0" x="560" y="776" text-anchor="middle">{miles[0]}</text>
@@ -358,7 +368,7 @@ a:hover{text-decoration-thickness:2px}
             <text class="lbl-s" x="2492" y="476" text-anchor="middle">{"{ }"}</text>
             <text class="lbl-s" x="2560" y="458" text-anchor="middle">id</text>
             <text class="lbl-s" x="2650" y="520">name</text>
-            <text class="lbl-s" x="2480" y="948" text-anchor="middle">it's a tree. get it?</text>
+            <text class="lbl-s" x="2480" y="930" text-anchor="middle">it's a tree. get it?</text>
           </g>
 
           <use href="#mile" x="2950" y="800"/>
@@ -442,7 +452,7 @@ a:hover{text-decoration-thickness:2px}
             <path class="ink" stroke-width="3" d="M6010 626 L6010 572 L6050 544 L6090 572 L6090 622 M6002 578 L6050 538 L6098 578"/>
             <rect class="window-glow" x="6034" y="580" width="32" height="26"/>
             <rect class="ink" stroke-width="2.5" x="6034" y="580" width="32" height="26"/>
-            <text class="lbl-s" x="6400" y="948" text-anchor="middle">↑ that's a neural net. or Orion. hard to say.</text>
+            <text class="lbl-s" x="6400" y="930" text-anchor="middle">↑ that's a neural net. or Orion. hard to say.</text>
           </g>
 
           <!-- end -->
@@ -475,36 +485,36 @@ a:hover{text-decoration-thickness:2px}
 
       <!-- the notes -->
       <div class="notes" id="notes">
-      <article class="card" data-x="980" style="left:98vh;top:7vh;--r:-0.6deg">
+      <article class="card" data-x="980" style="left:calc(var(--u)*98);top:calc(var(--u)*7);--r:-0.6deg">
         <h2>9 to 6, ish</h2>
         <p>By day I build backend systems, the plumbing nobody notices until it leaks. I like taking slow, manual things and making them fast and boring. My favourite: turning a nine-hour release ritual into a button. I've also spent a lot of time breaking Kubernetes clusters on purpose, just to see what survives.</p>
         <span class="meta">backend · distributed systems · since {START_YEAR}</span>
       </article>
 
-      <article class="card" data-x="2210" style="left:221vh;top:6vh;--r:0.5deg">
+      <article class="card" data-x="2210" style="left:calc(var(--u)*221);top:calc(var(--u)*6);--r:0.5deg">
         <h2>Twig</h2>
         <p>A tree I planted on GitHub. It's a terminal app for wandering through huge JSON files without getting lost, because I kept getting lost. 100+ people starred it and it's been installed over 3,000 times.</p>
         <span class="meta"><a href="https://github.com/workdone0/twig">github.com/workdone0/twig ↗</a></span>
       </article>
 
-      <article class="card" data-x="3100" style="left:310vh;top:7vh;--r:-0.4deg">
+      <article class="card" data-x="3100" style="left:calc(var(--u)*310);top:calc(var(--u)*7);--r:-0.4deg">
         <h2>Weekends smell like PLA</h2>
         <p>A Bambu Lab A1 lives with me now. I model something, print it, find what's wrong with it, and print it again. It's debugging, except the bugs are physical and you can hold them.</p>
       </article>
 
-      <article class="card" data-x="3960" style="left:396vh;top:6vh;--r:0.6deg">
+      <article class="card" data-x="3960" style="left:calc(var(--u)*396);top:calc(var(--u)*6);--r:0.6deg">
         <h2>193 anthems</h2>
         <p>I once gave the lyrics of every national anthem to a clustering algorithm, to see which countries sing about the same things. Then I wrote about what came out.</p>
         <span class="meta"><a href="https://workdone0.substack.com/p/national-anthem">What the National Anthem? ↗</a></span>
       </article>
 
-      <article class="card" data-x="4760" style="left:476vh;top:7vh;--r:-0.5deg">
+      <article class="card" data-x="4760" style="left:calc(var(--u)*476);top:calc(var(--u)*7);--r:-0.5deg">
         <h2>No telescope (yet)</h2>
         <p>I don't own a telescope. I have Carl Sagan's <i>Cosmos</i> and Feynman's <i>The Pleasure of Finding Things Out</i>, which get me surprisingly far. Feynman's point that understanding a flower only adds to its beauty is about as close as I get to a philosophy.</p>
         <span class="meta">also: the Classic 350, for when the sky is cloudy</span>
       </article>
 
-      <article class="card" data-x="5640" style="left:564vh;top:6vh;--r:0.5deg">
+      <article class="card" data-x="5640" style="left:calc(var(--u)*564);top:calc(var(--u)*6);--r:0.5deg">
         <h2>Night shift</h2>
         <p>Lately my nights go to neural networks. I'm training a tiny language model from scratch on a laptop, to see how much something that small can learn, and doing an M.Tech in AI/ML on the side. Stars and weights turn out to be similar: you stare at them until they make sense.</p>
         <span class="meta">deep learning · from scratch · in progress</span>
@@ -553,7 +563,7 @@ a:hover{text-decoration-thickness:2px}
         <path stroke="var(--sky)" stroke-width="3" fill="none" stroke-linecap="round" d="M174 18 L190 22"/>
         <g class="smoke"><circle cx="4" cy="184" r="6"/><circle cx="4" cy="184" r="5"/><circle cx="4" cy="184" r="7"/><circle cx="4" cy="184" r="5.5"/></g>
         <text class="lbl-s" x="168" y="268" text-anchor="middle" style="font-size:17px;opacity:.75">Classic 350</text>
-        <path class="ink" stroke-width="1.6" opacity=".6" d="M168 250 L168 234 M163 239 L168 233 L173 239"/>
+        <path class="ink lbl-arrow" stroke-width="1.6" opacity=".6" d="M168 250 L168 234 M163 239 L168 233 L173 239"/>
         <!-- wheels -->
         <g id="wr">
           <circle class="ink" stroke-width="8" cx="70" cy="175" r="44"/>
@@ -652,11 +662,14 @@ a:hover{text-decoration-thickness:2px}
   let vw, vh, trackW, dist, riderX, ticking = false;
   function layout() {
     vw = innerWidth; vh = document.getElementById('stage').clientHeight;
+    stageEl.style.setProperty('--u', (vh / 100) + 'px');
     trackW = 7 * vh; dist = Math.max(0, trackW - vw);
     ride.style.height = (dist + vh) + 'px';
     riderX = Math.max(8, vw * 0.24 - vh * 0.16);
     rider.style.left = riderX + 'px';
-    pinned = vw / vh < 0.8;
+    const short = vh < 500 && vw / vh >= 0.8;
+    pinned = vw / vh < 0.8 || short;
+    stageEl.classList.toggle('short', short);
     const home = pinned ? stageEl : track;
     if (notes.parentElement !== home) { if (pinned) stageEl.insertBefore(notes, document.getElementById('rider')); else track.appendChild(notes); }
     frame();
@@ -698,7 +711,7 @@ a:hover{text-decoration-thickness:2px}
     root.style.setProperty('--far', ramp(FAR, p));
     root.style.setProperty('--ink', mix('#23201B', '#EEE7D6', smooth(0.64, 0.7, p)));
     root.style.setProperty('--night', night.toFixed(3));
-    sun.style.transform = `translateY(${(smooth(0.2, 0.7, p) * 55).toFixed(2)}vh)`;
+    sun.style.transform = `translateY(${(smooth(0.2, 0.7, p) * 0.55 * vh).toFixed(1)}px)`;
     sun.style.opacity = (1 - smooth(0.6, 0.7, p)).toFixed(3);
     moon.style.opacity = smooth(0.74, 0.84, p).toFixed(3);
 
