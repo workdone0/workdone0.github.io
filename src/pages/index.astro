@@ -3,6 +3,15 @@
 // Résumé lives at public/resume.pdf — replace that file to update it.
 import writings from "../data/writings.json";
 
+// Milestones along the road: the first is when I started working, the last is
+// always the current year, and the three between are spread evenly. The browser
+// recomputes these on load, so the page never looks stuck in an old year.
+const START_YEAR = 2022;
+const thisYear = new Date().getFullYear();
+const milestoneYears = (now: number) =>
+  [0, 1, 2, 3, 4].map((i) => Math.round(START_YEAR + (i * (Math.max(now, START_YEAR + 4) - START_YEAR)) / 4));
+const miles = milestoneYears(thisYear);
+
 const site = Astro.site ?? new URL("https://workdone0.dev");
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL("/images/social-card.png", site);
@@ -267,7 +276,7 @@ a:hover{text-decoration-thickness:2px}
             <text class="lbl-s" x="250" y="948" text-anchor="middle">km 0. helmet on.</text>
           </g>
           <use href="#mile" x="560" y="800"/>
-          <text class="mile-t" x="560" y="776" text-anchor="middle">2022</text>
+          <text class="mile-t" data-mile="0" x="560" y="776" text-anchor="middle">{miles[0]}</text>
 
           <!-- coconut tree -->
           <g class="ink" stroke-width="4">
@@ -324,7 +333,7 @@ a:hover{text-decoration-thickness:2px}
             <path class="ink" stroke-width="3" d="M1996 590 L2024 590 L2018 602 L2002 602 Z"/>
           </g>
           <use href="#mile" x="2100" y="800"/>
-          <text class="mile-t" x="2100" y="776" text-anchor="middle">2023</text>
+          <text class="mile-t" data-mile="1" x="2100" y="776" text-anchor="middle">{miles[1]}</text>
 
           <!-- twig tree -->
           <g>
@@ -353,7 +362,7 @@ a:hover{text-decoration-thickness:2px}
           </g>
 
           <use href="#mile" x="2950" y="800"/>
-          <text class="mile-t" x="2950" y="776" text-anchor="middle">2024</text>
+          <text class="mile-t" data-mile="2" x="2950" y="776" text-anchor="middle">{miles[2]}</text>
 
           <!-- workshop -->
           <g>
@@ -385,7 +394,7 @@ a:hover{text-decoration-thickness:2px}
           </g>
 
           <use href="#mile" x="3800" y="800"/>
-          <text class="mile-t" x="3800" y="776" text-anchor="middle">2025</text>
+          <text class="mile-t" data-mile="3" x="3800" y="776" text-anchor="middle">{miles[3]}</text>
 
           <!-- anthems -->
           <g>
@@ -423,7 +432,7 @@ a:hover{text-decoration-thickness:2px}
           </g>
 
           <use href="#mile" x="5500" y="800"/>
-          <text class="mile-t" x="5500" y="776" text-anchor="middle">2026</text>
+          <text class="mile-t" data-mile="4" x="5500" y="776" text-anchor="middle">{miles[4]}</text>
 
           <!-- night hill -->
           <g>
@@ -469,7 +478,7 @@ a:hover{text-decoration-thickness:2px}
       <article class="card" data-x="980" style="left:98vh;top:7vh;--r:-0.6deg">
         <h2>9 to 6, ish</h2>
         <p>By day I build backend systems, the plumbing nobody notices until it leaks. I like taking slow, manual things and making them fast and boring. My favourite: turning a nine-hour release ritual into a button. I've also spent a lot of time breaking Kubernetes clusters on purpose, just to see what survives.</p>
-        <span class="meta">backend · distributed systems · since 2022</span>
+        <span class="meta">backend · distributed systems · since {START_YEAR}</span>
       </article>
 
       <article class="card" data-x="2210" style="left:221vh;top:6vh;--r:0.5deg">
@@ -561,7 +570,7 @@ a:hover{text-decoration-thickness:2px}
       </svg>
     </div>
 
-    <div class="hud" aria-hidden="true"><span>year</span> <b id="year">2022</b></div>
+    <div class="hud" aria-hidden="true"><span>year</span> <b id="year">{START_YEAR}</b></div>
     <a class="skipride" href="#end">skip the ride ↓</a>
   </div>
 </section>
@@ -595,7 +604,7 @@ a:hover{text-decoration-thickness:2px}
         </ul>
       </div>
     </div>
-    <div class="foot"><span>drawn and built by hand · Bengaluru</span><span>© 2026 Shubham Kumar</span></div>
+    <div class="foot"><span>drawn and built by hand · Bengaluru</span><span>© <span data-this-year>{thisYear}</span> Shubham Kumar</span></div>
   </div>
 </section>
 </main>
@@ -633,7 +642,12 @@ a:hover{text-decoration-thickness:2px}
   const SKY = [[0,'#F2EEE3'],[0.42,'#F2EEE3'],[0.56,'#EFCB9F'],[0.66,'#B9848A'],[0.74,'#2E2C4A'],[0.82,'#141A30'],[1,'#10152A']];
   const GROUND = [[0,'#E8E1CF'],[0.5,'#E8D5B4'],[0.62,'#D6B08C'],[0.7,'#5A4660'],[0.78,'#1C2138'],[1,'#191E33']];
   const FAR = [[0,'#E2DAC6'],[0.5,'#E6C49C'],[0.62,'#D19E82'],[0.7,'#6A4E6A'],[0.78,'#222842'],[1,'#1E2440']];
-  const MILES = [[560,2022],[2100,2023],[2950,2024],[3800,2025],[5500,2026]];
+  const START_YEAR = 2022, NOW = new Date().getFullYear();
+  const SLOTS = [560, 2100, 2950, 3800, 5500];
+  const span = Math.max(NOW, START_YEAR + 4) - START_YEAR;
+  const MILES = SLOTS.map((x, i) => [x, Math.round(START_YEAR + i * span / 4)]);
+  document.querySelectorAll('[data-mile]').forEach(t => { t.textContent = MILES[+t.dataset.mile][1]; });
+  document.querySelectorAll('[data-this-year]').forEach(t => { t.textContent = NOW; });
 
   let vw, vh, trackW, dist, riderX, ticking = false;
   function layout() {
