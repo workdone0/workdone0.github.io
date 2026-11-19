@@ -1,8 +1,8 @@
 # Substack writing list
 
 `npm run sync:writings` imports https://workdone0.substack.com/feed into
-`src/data/writings.json`. Both the writing page and homepage use this snapshot;
-visitors make no requests to Substack to render the list. Local development and
+`src/data/writings.json`. The homepage shows the latest three posts from this
+snapshot; visitors make no requests to Substack to render the list. Local development and
 ordinary builds use the saved snapshot; run the sync command to refresh locally.
 
 The Pages workflow refreshes the feed before building on pushes to main and
@@ -13,8 +13,8 @@ manual runs. There is no scheduled job or inactivity timer to maintain.
 1. Open the repository's **Actions** tab.
 2. Select **Refresh writings and deploy site**.
 3. Click **Run workflow**, select **main**, and click **Run workflow** again.
-4. Wait for the Build and Deploy jobs to finish. The writing page and homepage
-   will then show the refreshed list.
+4. Wait for the Build and Deploy jobs to finish. The homepage will then show
+   the refreshed list.
 
 The workflow changes must be merged into the default branch before the manual
 run button is available. No new commit is needed for subsequent article refreshes.
