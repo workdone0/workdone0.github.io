@@ -1,0 +1,12 @@
+---
+// The top of every page but the first: the header over a low view of the scene.
+import Header from './Header.astro';
+import Scene from './Scene.astro';
+interface Props { still?: boolean }
+---
+<div class="banner over"><Scene strip still={Astro.props.still} /><Header /></div>
+<style>
+  /* tall enough for the moon to stay clear of the header */
+  .banner{position:relative;height:calc(56px + 92*max(2px,round(up,100vw/960,var(--q,1px))))}
+  .banner>:global(.top){position:relative}
+</style>

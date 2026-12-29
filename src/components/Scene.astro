@@ -1,0 +1,32 @@
+---
+// The picture behind the words, standing on the bottom edge of whatever it is put in: dusk in light mode, night in dark mode.
+// It is drawn in src/lib/scene.ts. The squares always cover whole pixels of the screen, so they stay sharp at any size.
+interface Props { /** the low picture at the top of the other pages */ strip?: boolean; /** keeps still, for pages meant for reading */ still?: boolean }
+const { strip, still } = Astro.props;
+const stills = (strip ? ['strip'] : ['wide', 'tall']).flatMap((name) => ['dusk', 'night'].map((time) => `--${name}-${time}:url(/scene/${name}-${time}.png)`)).join(';');
+---
+<div class:list={['scene', { strip }]} style={stills} aria-hidden="true">{!still && <canvas></canvas>}</div>
+
+<style>
+  /* --w squares wide, each --px wide, never finer than one pixel of the screen (--q). --high is how tall the page wants it */
+  .scene{--w:1000;--rows:262;--focus:.77;--dusk:var(--wide-dusk);--night:var(--wide-night);
+    --px:max(2px,round(up,100vw/var(--w),var(--q,1px)),round(down,var(--high,0px)/var(--rows),var(--q,1px)));
+    position:absolute;inset:0;overflow:hidden;pointer-events:none;image-rendering:pixelated;
+    background:var(--dusk) calc(var(--focus)*100%) 100%/calc(var(--w)*var(--px)) auto no-repeat light-dark(#4b4374,#070a20)}
+  .strip{--w:960;--focus:.76;--dusk:var(--strip-dusk);--night:var(--strip-night)}
+  @media(max-width:640px){.strip{--focus:.82}}
+  @media(max-width:800px),(max-aspect-ratio:1/1){.scene:not(.strip){--w:400;--rows:330;--focus:.69;--dusk:var(--tall-dusk);--night:var(--tall-night)}}
+  @media(prefers-color-scheme:dark){:global(:root:not([data-mode=light])) .scene{background-image:var(--night)}}
+  :global(:root[data-mode=dark]) .scene{background-image:var(--night)}
+  @supports not (width:round(1px,1px)){.scene{--px:max(2px,100vw/var(--w))}}
+  canvas{position:absolute;bottom:0;left:calc((100% - var(--w)*var(--px))*var(--focus));width:calc(var(--w)*var(--px));image-rendering:pixelated;visibility:hidden}
+  canvas.on{visibility:visible}
+</style>
+
+<script is:inline>{const f=()=>document.documentElement.style.setProperty('--q',`${1/devicePixelRatio}px`);f();addEventListener('resize',f)}</script>
+<script>
+  import { move } from '../lib/move.ts';
+  const canvas = document.querySelector<HTMLCanvasElement>('.scene canvas');
+  // the still picture is already there; the moving one takes over once everything else is done
+  if (canvas) addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(() => move(canvas), { timeout: 800 }) : setTimeout(() => move(canvas), 200)));
+</script>

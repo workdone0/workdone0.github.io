@@ -1,0 +1,16 @@
+---
+// One tag: its name opens what is inside it, more tags first and then its articles.
+import type { Tag } from '../lib/posts.ts';
+interface Props { tag: Tag; depth: number; open: string[] }
+const { tag, depth, open } = Astro.props, isOpen = open.includes(tag.id);
+const Heading = `h${Math.min(6, depth + 2)}` as 'h2';
+---
+<li class="tag" id={tag.id} data-depth={depth} data-count={tag.count}>
+  <Heading><button type="button" aria-expanded={isOpen ? 'true' : 'false'} aria-label={`${tag.name}, ${tag.count} ${tag.count === 1 ? 'article' : 'articles'}`}>{tag.name}</button></Heading>
+  <div class="inside" hidden={!isOpen}>
+    <ul>
+      {tag.tags.map((t) => <Astro.self tag={t} depth={depth + 1} open={open} />)}
+      {tag.posts.map((p) => <li class="leaf" data-depth={depth + 1} data-count="1"><a href={`/${p.id}/`}><span>{p.data.title}</span><small>{p.data.description}</small></a></li>)}
+    </ul>
+  </div>
+</li>

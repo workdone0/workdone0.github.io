@@ -1,0 +1,31 @@
+---
+import { site } from '../site.ts';
+interface Props { heading?: boolean }
+const { heading } = Astro.props, here = Astro.url.pathname;
+const Name = heading ? 'h1' : 'p';
+---
+<header class="top">
+  <Name class="name">{heading ? site.short : <a href="/">{site.short}</a>}</Name>
+  <nav aria-label="Pages">
+    {[['Home', '/'], ['Articles', '/articles/']].map(([label, href]) => <a href={href} aria-current={here === href ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <button class="mode" type="button" aria-label="Switch between light and dark mode">
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M10 1.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor" /></svg>
+  </button>
+</header>
+<style>
+  .top{display:flex;gap:24px;padding:22px var(--pad);font-size:18px;line-height:28px}
+  .name{font-size:inherit;line-height:inherit;font-weight:inherit;margin-right:auto}
+  nav{display:flex;gap:24px}
+  a{text-decoration:none}
+  a:hover{color:var(--lit)}
+  .mode{display:grid;place-items:center;width:28px;height:28px;margin:0 -4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:50%}
+  .mode:hover{color:var(--lit)}
+  .mode:focus-visible{outline-offset:1px}
+  [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+  @media(max-width:350px){.top,nav{gap:18px}}
+</style>
+<script>
+  import { modeSwitch } from '../lib/mode.ts';
+  modeSwitch(document.querySelector<HTMLElement>('.mode')!);
+</script>

@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import Banner from '../components/Banner.astro';
+import Branch from '../components/Branch.astro';
+import { getTags, type Tag } from '../lib/posts.ts';
+const { root, newest } = await getTags();
+// the way to the newest article starts open, so the page is never a row of closed doors
+const way = (t: Tag): string[] | undefined => {
+  if (t.posts.includes(newest)) return [t.id];
+  for (const k of t.tags) { const found = way(k); if (found) return [t.id, ...found]; }
+};
+const open = way(root) ?? [];
+---
+<Base title="Articles" description="Everything I’ve written, sorted by subject.">
+  <main>
+    <Banner />
+    <div class="tree">
+      <h1>Articles</h1>
+      <svg aria-hidden="true"></svg>
+      <button type="button" class="every" hidden>Open everything</button>
+      <ul class="root">{root.tags.map((t) => <Branch tag={t} depth={0} open={open} />)}</ul>
+    </div>
+  </main>
+  <noscript><style is:inline>.tree [hidden]{display:block!important}.tree .every{display:none!important}</style></noscript>
+</Base>
+
+<style is:global>
+  .tree{--row:44px;position:relative;padding:clamp(32px,5vh,56px) var(--pad) 40px;min-height:62vh}
+  .tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+  .tree path{fill:none;stroke-linecap:round}
+  /* the branches change colour as they get finer, from the shade of the red tree to its light */
+  .tree .d0{stroke:light-dark(#7d2440,#a8455a)}
+  .tree .d1{stroke:light-dark(#96304a,#c65560)}
+  .tree .d2{stroke:light-dark(#ab3a4a,#db6c63)}
+  .tree .d3{stroke:light-dark(#c04a4e,#ea8768)}
+  .tree .d4{stroke:light-dark(#d05a52,#f5a273)}
+  .tree .d5{stroke:light-dark(#dd6d58,#ffb980)}
+  .tree .tip{stroke:light-dark(#ab2c44,#ffd9a8)}
+  .tree h1{font-size:clamp(38px,4.4vw,64px);line-height:1.1;letter-spacing:-.01em}
+  .tree button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+  .tree .every{display:block;position:absolute;right:var(--pad);top:clamp(44px,calc(5vh + 20px),84px);font-size:17px;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  .tree .root{padding:26px 0 0 44px;position:relative}
+  .tree :is(h2,h3,h4,h5,h6){font-weight:500;line-height:1.2;padding-block:calc((var(--row) - 1.2em)/2)}
+  .tree h2{font-size:clamp(27px,2.5vw,36px)}
+  .tree h3{font-size:clamp(23px,1.9vw,28px)}
+  .tree :is(h4,h5,h6){font-size:clamp(21px,1.6vw,24px)}
+  .tree .tag button:hover,.tree .leaf a:hover span,.tree .every:hover{color:var(--lit)}
+  .tree .root>.tag{margin-bottom:10px}
+  .tree .tag{scroll-margin:45vh 0 20vh}
+  .tree .inside{padding-left:34px}
+  .tree .leaf a{display:block;text-decoration:none;padding:0 0 12px}
+  .tree .leaf span{display:block;font-size:20px;line-height:1.25;padding:9.5px 0 0}
+  .tree .leaf small{display:block;font-size:17px;line-height:1.35;color:var(--soft);margin-top:3px;max-width:30em;text-wrap:pretty}
+  @media(max-width:480px){.tree .root{padding-left:36px}.tree .inside{padding-left:27px}.tree li{overflow-wrap:anywhere}}
+  @media(min-width:1000px){
+    .tree .tag{display:flex;align-items:flex-start}
+    .tree .tag>:first-child{max-width:12em}
+    .tree .inside{flex:1;padding-left:92px}
+    .tree .leaf{min-width:180px}
+    /* deeper than three tags, the rest opens downwards so it still fits */
+    .tree .tag[data-depth="3"],.tree .tag[data-depth="3"] .tag{display:block}
+    .tree .tag[data-depth="3"] .inside{padding-left:34px}
+  }
+</style>
+
+<script>
+  const tree = document.querySelector<HTMLElement>('.tree')!, svg = tree.querySelector('svg')!, every = tree.querySelector<HTMLButtonElement>('.every')!;
+  const tags = [...tree.querySelectorAll<HTMLElement>('.tag')], still = matchMedia('(prefers-reduced-motion:reduce)');
+  const button = (t: HTMLElement) => t.querySelector<HTMLButtonElement>('button')!, inside = (t: HTMLElement) => t.querySelector<HTMLElement>('.inside')!;
+  const isOpen = (t: HTMLElement) => button(t).ariaExpanded === 'true';
+  /** how far each tag has opened, from 0 to 1, while it is moving */
+  const grown = new Map<HTMLElement, number>();
+  /** the newest click on each tag; an older movement stops when it is no longer the newest */
+  const latest = new Map<HTMLElement, number>();
+  const line = (d: string, depth: number, width: number) => `<path class="d${Math.min(5, depth)}" d="${d}" stroke-width="${width.toFixed(1)}"/>`;
+  const dot = (x: number, y: number, size: number) => `<path d="M${x.toFixed(1)} ${y.toFixed(1)}h0" class="tip" stroke-width="${size}"/>`;
+
+  function draw() {
+    const o = tree.getBoundingClientRect(), row = parseFloat(getComputedStyle(tree).getPropertyValue('--row'));
+    let out = '';
+    // a name can take several lines: `y` is the middle of the first, `last` the middle of the last
+    const label = (li: HTMLElement) => {
+      const range = document.createRange(); range.selectNodeContents(li.querySelector('button,span')!);
+      const lines = [...range.getClientRects()], first = lines[0], y = li.getBoundingClientRect().top - o.top + row / 2;
+      return { x: first.left - o.left, right: first.right - o.left, y, last: y + lines.at(-1)!.top - first.top };
+    };
+    const thick = (n: number) => Math.min(9, 0.7 + 0.9 * Math.sqrt(n));
+    // straight down, then round the corner into a name
+    const down = (x: number, y: number, tx: number, ty: number) => { const r = Math.min(18, Math.max(0, ty - y), tx - x); return `M${x} ${y}V${ty - r}Q${x} ${ty} ${x + r} ${ty}H${tx}`; };
+    const children = (list: HTMLElement, from: { x: number; right: number; y: number; last: number }, sideways: boolean, t: number) => {
+      // far ones first, so the closest lines lie on top
+      for (const li of [...list.children].reverse() as HTMLElement[]) {
+        const to = label(li), depth = Number(li.dataset.depth), count = Number(li.dataset.count);
+        const tx = to.x - 12;
+        if (sideways) {
+          const sx = from.right + 12, ex = sx + 26 + (tx - sx - 26) * t, ey = from.y + (to.y - from.y) * t, mid = (sx + ex) / 2;
+          out += line(`M${sx} ${from.y}C${mid} ${from.y} ${mid} ${ey} ${ex} ${ey}`, depth, thick(count));
+          if (li.classList.contains('leaf')) out += dot(ex, ey, 6);
+        } else {
+          const sx = from.x + 7, sy = from.last + 17;
+          out += line(down(sx, sy, tx, Math.max(sy, sy + (to.y - sy) * t)), depth, thick(count));
+          if (li.classList.contains('leaf') && t > 0.6) out += dot(tx, to.y, 6);
+        }
+        if (li.classList.contains('tag')) tag(li);
+      }
+    };
+    const tag = (li: HTMLElement) => {
+      const me = label(li), depth = Number(li.dataset.depth), t = grown.get(li) ?? (isOpen(li) ? 1 : 0), box = inside(li);
+      if (!box.hidden) children(box.firstElementChild as HTMLElement, me, getComputedStyle(li).display === 'flex', t);
+      if (t < 1) { // closed: a bud with a stalk for each article waiting inside
+        const n = Math.min(9, Number(li.dataset.count)), sx = me.right + 12, fade = 1 - t;
+        for (let i = 0; i < n; i++) {
+          const ey = me.y + (i - (n - 1) / 2) * 4.4, ex = sx + 26;
+          out += `<g opacity="${fade.toFixed(2)}">${line(`M${sx} ${me.y}C${sx + 13} ${me.y} ${sx + 11} ${ey} ${ex} ${ey}`, depth + 1, 1.5)}${dot(ex, ey, 3.2)}</g>`;
+        }
+      }
+    };
+    // the whole tree grows down from the title
+    const root = tree.querySelector<HTMLElement>('.root')!;
+    children(root, { x: root.getBoundingClientRect().left - o.left, right: 0, y: 0, last: root.getBoundingClientRect().top - o.top - 8 }, false, 1);
+    svg.innerHTML = out;
+  }
+
+  function set(t: HTMLElement, open: boolean, move = true) {
+    if (isOpen(t) === open) return;
+    const box = inside(t), from = grown.get(t) ?? (open ? 0 : 1);
+    button(t).ariaExpanded = String(open);
+    box.hidden = false;
+    if (!move || still.matches) { latest.set(t, (latest.get(t) ?? 0) + 1); box.removeAttribute('style'); box.hidden = !open; grown.delete(t); return draw(); }
+    const start = performance.now(), LONG = 420, run = (latest.get(t) ?? 0) + 1;
+    latest.set(t, run);
+    const step = (now: number) => {
+      if (latest.get(t) !== run) return; // turned round half way: the newer click carries on from here
+      const k = Math.min(1, Math.max(0, (now - start) / LONG)), e = 1 - (1 - k) ** 3, v = from + ((open ? 1 : 0) - from) * e;
+      grown.set(t, v);
+      box.style.height = `${(box.firstElementChild as HTMLElement).offsetHeight * v}px`;
+      box.style.overflow = 'clip'; box.style.opacity = String(Math.max(0, v * 1.6 - 0.6));
+      if (k === 1) { grown.delete(t); box.removeAttribute('style'); box.hidden = !open; }
+      draw();
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const name = () => { every.textContent = tags.every(isOpen) ? 'Close everything' : 'Open everything'; };
+  tags.forEach((t) => button(t).addEventListener('click', () => {
+    const open = !isOpen(t);
+    set(t, open); name();
+    // the address always points at what was opened last, so it can be shared
+    const up = t.parentElement!.closest<HTMLElement>('.tag');
+    history.replaceState(null, '', open ? `#${t.id}` : up ? `#${up.id}` : location.pathname);
+  }));
+  every.addEventListener('click', () => { const open = !tags.every(isOpen); tags.forEach((t) => set(t, open, false)); name(); draw(); });
+
+  const visit = () => {
+    const t = tags.find((x) => x.id === decodeURIComponent(location.hash.slice(1)));
+    if (!t) return;
+    for (let up: HTMLElement | null | undefined = t; up; up = up.parentElement?.closest<HTMLElement>('.tag')) set(up, true, false);
+    name(); t.scrollIntoView({ block: 'nearest' });
+  };
+  addEventListener('hashchange', visit);
+  every.hidden = false; name(); visit(); draw();
+  new ResizeObserver(draw).observe(tree);
+  document.fonts.ready.then(draw);
+</script>
