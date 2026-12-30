@@ -7,14 +7,14 @@ import Scene from '../components/Scene.astro';
   <main class="over">
     <Scene />
     <Header />
-    <div><h1>NaN</h1><p>Not a number, and not a page either. <a href="/articles/">Find an article instead</a></p></div>
+    <div><h1 class="crayon">NaN</h1><p>Not a number, and not a page either. <a href="/articles/"><span class="drawn lines">Find an article instead</span></a></p></div>
   </main>
 </Base>
 <style>
-  main{--high:100svh;min-height:100vh;min-height:100svh;position:relative;overflow:clip}
+  main{min-height:100vh;min-height:100svh;position:relative;overflow:clip}
   main>:global(:not(.scene)){position:relative}
   div{padding:2vh var(--pad) 0}
-  h1{font-size:clamp(100px,14vw,240px);line-height:.95;letter-spacing:-.03em;margin-left:-.05em;color:var(--lit)}
-  p{font-size:clamp(20px,1.85vw,30px);line-height:1.4;margin-top:16px}
-  p a{display:block;width:max-content}
+  h1{font-size:clamp(96px,13vw,230px);line-height:1.05;letter-spacing:-.02em;margin-left:-.05em}
+  p{font-size:clamp(20px,1.7vw,30px);font-weight:600;line-height:1.4;margin-top:10px}
+  p a{display:block;width:max-content;max-width:100%;text-decoration:none;margin-top:8px}
 </style>

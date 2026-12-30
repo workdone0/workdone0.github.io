@@ -3,7 +3,7 @@ export const site = {
   short: 'Shubham',
   name: 'Shubham Kumar',
   url: 'https://shubhamqty.com',
-  intro: 'Hi, I’m Shubham. I spend my time building software, exploring ideas, and following my curiosity wherever it leads. This is where some of those explorations end up.',
+  intro: 'Hi, I’m Shubham. I build software, explore ideas, and write about some of the things I learn along the way.',
   /** The order tags appear in, at any depth. Tags left out follow in alphabetical order. */
   tagOrder: ['Maths', 'Maths / Maths for ML', 'Maths / Maths for ML / Linear algebra', 'AI', 'Society', 'People'],
   /** Shown on the homepage, in this order. */

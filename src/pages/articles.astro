@@ -15,9 +15,9 @@ const open = way(root) ?? [];
   <main>
     <Banner />
     <div class="tree">
-      <h1>Articles</h1>
-      <svg aria-hidden="true"></svg>
-      <button type="button" class="every" hidden>Open everything</button>
+      <h1 class="crayon">Articles</h1>
+      <svg class="crayon" aria-hidden="true"></svg>
+      <button type="button" class="every drawn" hidden>Open everything</button>
       <ul class="root">{root.tags.map((t) => <Branch tag={t} depth={0} open={open} />)}</ul>
     </div>
   </main>
@@ -28,29 +28,30 @@ const open = way(root) ?? [];
   .tree{--row:44px;position:relative;padding:clamp(32px,5vh,56px) var(--pad) 40px;min-height:62vh}
   .tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
   .tree path{fill:none;stroke-linecap:round}
-  /* the branches change colour as they get finer, from the shade of the red tree to its light */
-  .tree .d0{stroke:light-dark(#7d2440,#a8455a)}
-  .tree .d1{stroke:light-dark(#96304a,#c65560)}
-  .tree .d2{stroke:light-dark(#ab3a4a,#db6c63)}
-  .tree .d3{stroke:light-dark(#c04a4e,#ea8768)}
-  .tree .d4{stroke:light-dark(#d05a52,#f5a273)}
-  .tree .d5{stroke:light-dark(#dd6d58,#ffb980)}
-  .tree .tip{stroke:light-dark(#ab2c44,#ffd9a8)}
+  /* tags are stems, greener where they are finer, and every article is a poppy at the end of one */
+  .tree .d0{stroke:light-dark(#3d5a4c,#3f6a63)}
+  .tree .d1{stroke:light-dark(#4f6a49,#4e7d6d)}
+  .tree .d2{stroke:light-dark(#617545,#628f74)}
+  .tree .d3{stroke:light-dark(#728045,#7aa07c)}
+  .tree .d4{stroke:light-dark(#808a4a,#92b087)}
+  .tree .d5{stroke:light-dark(#8c9350,#a8bf95)}
+  .tree .tip{stroke:light-dark(#d62f2c,#e0566a)}
   .tree h1{font-size:clamp(38px,4.4vw,64px);line-height:1.1;letter-spacing:-.01em}
   .tree button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-  .tree .every{display:block;position:absolute;right:var(--pad);top:clamp(44px,calc(5vh + 20px),84px);font-size:17px;color:var(--soft);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  .tree .every{display:block;position:absolute;right:var(--pad);top:clamp(44px,calc(5vh + 20px),84px);font-size:18px;color:var(--soft)}
   .tree .root{padding:26px 0 0 44px;position:relative}
-  .tree :is(h2,h3,h4,h5,h6){font-weight:500;line-height:1.2;padding-block:calc((var(--row) - 1.2em)/2)}
+  .tree :is(h2,h3,h4,h5,h6){font-weight:600;line-height:1.2;padding-block:calc((var(--row) - 1.2em)/2)}
   .tree h2{font-size:clamp(27px,2.5vw,36px)}
   .tree h3{font-size:clamp(23px,1.9vw,28px)}
   .tree :is(h4,h5,h6){font-size:clamp(21px,1.6vw,24px)}
-  .tree .tag button:hover,.tree .leaf a:hover span,.tree .every:hover{color:var(--lit)}
+  .tree .tag button:hover,.tree .leaf a:hover span{color:var(--lit)}
   .tree .root>.tag{margin-bottom:10px}
   .tree .tag{scroll-margin:45vh 0 20vh}
   .tree .inside{padding-left:34px}
   .tree .leaf a{display:block;text-decoration:none;padding:0 0 12px}
   .tree .leaf span{display:block;font-size:20px;line-height:1.25;padding:9.5px 0 0}
   .tree .leaf small{display:block;font-size:17px;line-height:1.35;color:var(--soft);margin-top:3px;max-width:30em;text-wrap:pretty}
+  @media(max-width:380px){.tree .every{position:static;margin-top:8px}}
   @media(max-width:480px){.tree .root{padding-left:36px}.tree .inside{padding-left:27px}.tree li{overflow-wrap:anywhere}}
   @media(min-width:1000px){
     .tree .tag{display:flex;align-items:flex-start}
@@ -84,7 +85,7 @@ const open = way(root) ?? [];
       const lines = [...range.getClientRects()], first = lines[0], y = li.getBoundingClientRect().top - o.top + row / 2;
       return { x: first.left - o.left, right: first.right - o.left, y, last: y + lines.at(-1)!.top - first.top };
     };
-    const thick = (n: number) => Math.min(9, 0.7 + 0.9 * Math.sqrt(n));
+    const thick = (n: number) => Math.min(9, 1.6 + Math.sqrt(n));
     // straight down, then round the corner into a name
     const down = (x: number, y: number, tx: number, ty: number) => { const r = Math.min(18, Math.max(0, ty - y), tx - x); return `M${x} ${y}V${ty - r}Q${x} ${ty} ${x + r} ${ty}H${tx}`; };
     const children = (list: HTMLElement, from: { x: number; right: number; y: number; last: number }, sideways: boolean, t: number) => {
@@ -95,11 +96,11 @@ const open = way(root) ?? [];
         if (sideways) {
           const sx = from.right + 12, ex = sx + 26 + (tx - sx - 26) * t, ey = from.y + (to.y - from.y) * t, mid = (sx + ex) / 2;
           out += line(`M${sx} ${from.y}C${mid} ${from.y} ${mid} ${ey} ${ex} ${ey}`, depth, thick(count));
-          if (li.classList.contains('leaf')) out += dot(ex, ey, 6);
+          if (li.classList.contains('leaf')) out += dot(ex, ey, 11);
         } else {
           const sx = from.x + 7, sy = from.last + 17;
           out += line(down(sx, sy, tx, Math.max(sy, sy + (to.y - sy) * t)), depth, thick(count));
-          if (li.classList.contains('leaf') && t > 0.6) out += dot(tx, to.y, 6);
+          if (li.classList.contains('leaf') && t > 0.6) out += dot(tx, to.y, 11);
         }
         if (li.classList.contains('tag')) tag(li);
       }
@@ -110,8 +111,8 @@ const open = way(root) ?? [];
       if (t < 1) { // closed: a bud with a stalk for each article waiting inside
         const n = Math.min(9, Number(li.dataset.count)), sx = me.right + 12, fade = 1 - t;
         for (let i = 0; i < n; i++) {
-          const ey = me.y + (i - (n - 1) / 2) * 4.4, ex = sx + 26;
-          out += `<g opacity="${fade.toFixed(2)}">${line(`M${sx} ${me.y}C${sx + 13} ${me.y} ${sx + 11} ${ey} ${ex} ${ey}`, depth + 1, 1.5)}${dot(ex, ey, 3.2)}</g>`;
+          const ey = me.y + (i - (n - 1) / 2) * 6, ex = sx + 26;
+          out += `<g opacity="${fade.toFixed(2)}">${line(`M${sx} ${me.y}C${sx + 13} ${me.y} ${sx + 11} ${ey} ${ex} ${ey}`, depth + 1, 2)}${dot(ex, ey, 6)}</g>`;
         }
       }
     };

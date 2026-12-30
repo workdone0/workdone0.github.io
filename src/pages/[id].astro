@@ -16,13 +16,13 @@ const maths = post.entry.rendered?.html.includes('class="katex');
 <Base title={post.title} description={post.description} image={image} type="article" published={post.date} reading>
   {maths && <link rel="stylesheet" href={katex} slot="head" />}
   <main>
-    <Banner still />
+    <Banner />
     <article class="column">
-      {post.trails.map((t) => <p class="trail">{t.map((s) => <a href={s.href}>{s.name}</a>)}</p>)}
-      <h1>{post.title}</h1>
+      {post.trails.map((t) => <p class="trail">{t.map((s) => <a href={s.href} class="drawn">{s.name}</a>)}</p>)}
+      <h1 class="crayon">{post.title}</h1>
       <p class="when"><time datetime={post.date.toISOString().slice(0, 10)}>{day(post.date)}</time>, {post.minutes} minute read</p>
       <div class="prose"><Content /></div>
-      {next && <p class="next">Read next<a href={`/${next.id}/`}>{next.title}</a></p>}
+      {next && <p class="next">Read next<a href={`/${next.id}/`}><span class="drawn lines crayon">{next.title}</span></a></p>}
     </article>
   </main>
 </Base>
@@ -32,13 +32,11 @@ const maths = post.entry.rendered?.html.includes('class="katex');
   .column{max-width:calc(680px + 2*var(--pad));padding:clamp(36px,6vh,68px) var(--pad) 0;margin-inline:auto}
   .trail{font-size:17px;line-height:1.5;color:var(--soft)}
   .trail a{text-decoration:none}
-  .trail a:hover{color:var(--lit)}
   .trail a+a::before{content:"/";margin:0 .45em;opacity:.6}
   h1{font-size:clamp(32px,3.5vw,48px);line-height:1.15;letter-spacing:-.01em;margin-top:8px}
   .when{font-size:17px;color:var(--soft);margin-top:14px}
-  .next{color:var(--soft);font-size:17px;margin-top:88px;padding-top:28px;border-top:1px solid color-mix(in srgb,var(--ink) 18%,#0000)}
-  .next a{display:block;color:var(--ink);font-size:clamp(24px,2.4vw,32px);line-height:1.2;margin-top:4px;text-decoration:none}
-  .next a:hover{color:var(--lit)}
+  .next{color:var(--soft);font-size:17px;margin-top:72px;padding-top:44px;background:var(--stroke) 0 0/100% 9px no-repeat}
+  .next a{display:block;color:var(--ink);font-size:clamp(24px,2.4vw,32px);font-weight:600;line-height:1.35;margin-top:4px;text-decoration:none}
   :global(.end.reading){max-width:calc(680px + 2*var(--pad));margin-inline:auto}
 </style>
 
@@ -46,7 +44,7 @@ const maths = post.entry.rendered?.html.includes('class="katex');
   .prose{font-family:var(--serif);font-size:clamp(19px,17.6px + .3vw,21px);line-height:1.68;margin-top:clamp(32px,5vh,52px);text-wrap:pretty;hanging-punctuation:first}
   .prose>*+*{margin-top:1.2em}
   .prose a{color:var(--link)}
-  .prose :is(h2,h3,h4){font-family:var(--mono)}
+  .prose :is(h2,h3,h4){font-family:var(--hand)}
   .prose h2{font-size:1.45em;margin-top:2.1em}
   .prose h3{font-size:1.18em;margin-top:1.9em}
   .prose h2+*,.prose h3+*{margin-top:.7em}
@@ -62,7 +60,7 @@ const maths = post.entry.rendered?.html.includes('class="katex');
   .prose blockquote{padding-left:1.1em;border-left:3px solid var(--link)}
   .prose blockquote>*+*{margin-top:.8em}
   .prose hr{border:0;height:1px;background:currentColor;opacity:.22;margin-block:2.8em}
-  .prose code{font:.92em var(--mono);font-feature-settings:normal;overflow-wrap:anywhere}
+  .prose code{font:.92em var(--mono);overflow-wrap:anywhere}
   .prose pre{padding:20px 24px;overflow-x:auto;font-size:16px;line-height:1.55;background:var(--faint)!important}
   .prose pre,.prose pre span{color:light-dark(var(--shiki-light),var(--shiki-dark))}
   .prose table{border-collapse:collapse;display:block;overflow-x:auto;font-size:.9em}

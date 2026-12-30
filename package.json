@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "draw": "node tools/crayon/draw.mjs",
     "resume": "google-chrome-stable --headless --user-data-dir=\"$(mktemp -d)\" --no-pdf-header-footer --print-to-pdf=public/resume.pdf resume/resume.html"
   },
   "dependencies": {

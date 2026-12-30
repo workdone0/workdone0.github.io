@@ -1,10 +1,10 @@
 ---
 import '../styles/global.css';
 import { site } from '../site.ts';
-import mono from '../fonts/paper-mono/PaperMono-Regular.woff2?url';
+import hand from '../fonts/shantell-sans/ShantellSans.woff2?url';
 import serif from '../fonts/cmu-concrete-latin-500-normal.woff2?url';
 interface Props { title?: string; description?: string; image?: string; type?: string; published?: Date; bare?: boolean; /** an article: lines the foot of the page up with its text, and gets the font of that text early */ reading?: boolean }
-const { title, description = site.intro, image = '/scene/card-dusk.png', type = 'website', published, bare, reading } = Astro.props;
+const { title, description = site.intro, image = '/card.jpg', type = 'website', published, bare, reading } = Astro.props;
 const full = title ? `${title} | ${site.name}` : site.name;
 const url = new URL(Astro.url.pathname, Astro.site), picture = new URL(image, Astro.site);
 // tells search engines whose site this is, and which profiles belong to the same person
@@ -20,12 +20,12 @@ const about = published ? { '@type': 'BlogPosting', headline: title, description
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
-    {(reading ? [mono, serif] : [mono]).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
-    <meta name="theme-color" content="#4b4374" media="(prefers-color-scheme:light)" />
-    <meta name="theme-color" content="#070a20" media="(prefers-color-scheme:dark)" />
+    {(reading ? [hand, serif] : [hand]).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <meta name="theme-color" content="#2f3364" media="(prefers-color-scheme:light)" />
+    <meta name="theme-color" content="#11163b" media="(prefers-color-scheme:dark)" />
     <script is:inline>try{const m=localStorage.getItem("mode");if(m)document.documentElement.dataset.mode=m}catch{}</script>
     <noscript><style is:inline>.mode{display:none!important}</style></noscript>
     <meta property="og:site_name" content={site.name} />
@@ -43,10 +43,10 @@ const about = published ? { '@type': 'BlogPosting', headline: title, description
     <slot />
     {!bare && (
       <footer class:list={["end", { reading }]}>
-        <h2 id="hello">Say hello</h2>
-        <nav class="links" aria-labelledby="hello">
-          {site.links.map(([label, href, download]) => <a href={href} download={download}>{label}</a>)}
-          <a href="/rss.xml">RSS</a>
+        <h2 id="hello" class="crayon">Say hello</h2>
+        <nav class="links crayon light" aria-labelledby="hello">
+          {site.links.map(([label, href, download]) => <a href={href} download={download} class="drawn">{label}</a>)}
+          <a href="/rss.xml" class="drawn">RSS</a>
         </nav>
       </footer>
     )}

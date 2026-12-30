@@ -44,21 +44,21 @@ in one paragraph turn into a formula.
 
 ## The picture
 
-A red tree on a hill of poppies by a lake, under a full moon, in pixel art: at dusk in light mode and at night in dark mode. The homepage
-shows it in full; the other pages have a low view of it at the top. On article pages it keeps still, so nothing moves while someone reads.
+A field of poppies under a full moon, in wax crayon: at dusk in light mode and at night in dark mode. The homepage shows it in full; the
+other pages have a low view of it at the top. On article pages it keeps still, so nothing moves while someone reads.
 
-- It is one drawing with two sets of colours, not two pictures. `src/lib/scene.ts` draws it in numbers, and each number has a dusk colour
-  and a night colour. To change a colour, change it in the list near the top of that file; to move the moon, the tree, the
-  hill or the house, change `layouts` just above it.
-- `src/lib/pixels.ts` is the kit it is drawn with: clouds, pines, grass, flowers, tufts of leaves and the soft checked edges between
-  colours. `src/lib/moon.ts` is the real moon brought down to 96 by 96 squares, from [a photo](https://unsplash.com/photos/green-mountain-during-night-time-JkdJ4cSQi0I)
-  by Adi Ulici, free to use under the [Unsplash License](https://unsplash.com/license).
-- The site build draws the still pictures (`src/pages/scene`), 15 to 50 KB each, including the one people see when a link is shared. An
-  article shows its `cover` instead, if it has one.
-- `src/lib/move.ts` takes over from the still picture once the page has loaded, twelve pictures a second: petals, wind in the leaves,
-  light on the lake and, slowly, on the grass, clouds, a cat's tail, birds at dusk, fireflies and a falling star at night. It rests when it is out of view,
-  and nothing moves for people who asked for less motion. Stars, birds and the falling star keep away from the words.
-- `src/components/Scene.astro` puts it on a page and picks the size of the squares, so that they always cover whole pixels of the screen.
+- `npm run draw` draws every picture again, in about half a minute, into `src/pictures` and `public` (the icons, and the picture people see
+  when a link is shared). The site build only uses the finished files, so this is needed only after changing the drawing. An article
+  shows its `cover` when it is shared, if it has one.
+- `tools/crayon/scene.mjs` is the drawing. Dusk and night are the same strokes in two sets of crayons: change a colour in `crayons` near
+  the top, and the place of the moon or the hill in `layouts` below it. There are three shapes: `wide`, `tall` for phones, and `strip` for
+  the top of the other pages.
+- `tools/crayon/kit.mjs` is the crayon itself: how wax catches on the grain of paper. `bits.mjs` has the small things: the strokes under links,
+  the grain in the letters, a petal, a firefly and the light and dark switch.
+- `src/components/Scene.astro` puts the picture on a page, in the size the screen needs, 40 to 300 KB. Petals drift by at dusk and fireflies glow
+  at night, and nothing moves for people who asked for less motion.
+- The page has exactly the colour of the paper at the foot of the pictures. If you change `page` in `scene.mjs`, change `--page` in
+  `src/styles/global.css` too, or the edge will show.
 
 ## Read next
 
@@ -89,6 +89,7 @@ repository, under Settings, Pages.
 ## Change things
 
 - Introduction, projects, links and domain: `src/site.ts`
-- Fonts: the first lines of `src/styles/global.css`. [Paper Mono](https://paper.design/mono) is used for everything except the text of an
-  article, which is in CMU Concrete because it has italics. Both are free to use; their licences are beside them in `src/fonts`.
+- Fonts: the first lines of `src/styles/global.css`. [Shantell Sans](https://shantellsans.com) is used for everything except the text of an
+  article, which is in CMU Concrete, and code, which is in [Paper Mono](https://paper.design/mono). All are free to use; their licences are
+  beside them in `src/fonts`.
 - Colours: `src/styles/global.css`
